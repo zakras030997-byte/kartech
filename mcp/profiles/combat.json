@@ -1,0 +1,29 @@
+{
+  "plan": "combat",
+  "mode": "combat",
+  "tools_allowed": [
+    "build_report",
+    "cve_intel",
+    "cve_lookup",
+    "exploit_match",
+    "guide",
+    "probe_http",
+    "recon_internetdb",
+    "recon_oas",
+    "recon_sourcemaps",
+    "recon_subdomains",
+    "recon_wayback",
+    "recon_assets",
+    "scan_report",
+    "schedule_add",
+    "schedule_list",
+    "schedule_remove",
+    "schedule_results",
+    "scope_add_target",
+    "scope_create",
+    "scope_status",
+    "vuln_scan",
+    "window_detect"
+  ],
+  "note": "23 инструмента: разведка, скан, отчёты (build_report и scan_report в md/csv/html), CVE, допуск целей (scope_create -> scope_add_target, действует сразу), удар по allowlist, регулярные перепроверки своих целей (schedule_*), навигация (guide: тексты start_here/tool_map/combat_engagement/…). C2-слой, артефакты-импланты, steal_capture, sim_defender, evidence_build выведены из продажи 29.11.2026 (код остаётся в приватном контуре пульта). fleet/brute/flash/stalking приватные."
+}

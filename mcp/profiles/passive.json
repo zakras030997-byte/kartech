@@ -1,0 +1,17 @@
+{
+  "plan": "passive",
+  "mode": "passive",
+  "tools_allowed": [
+    "cve_intel",
+    "cve_lookup",
+    "exploit_match",
+    "guide",
+    "recon_internetdb",
+    "recon_oas",
+    "recon_sourcemaps",
+    "recon_subdomains",
+    "recon_wayback",
+    "recon_assets",
+    "window_detect"
+  ]
+}

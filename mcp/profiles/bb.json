@@ -1,0 +1,20 @@
+{
+  "plan": "bb",
+  "mode": "bb",
+  "tools_allowed": [
+    "cve_intel",
+    "cve_lookup",
+    "exploit_match",
+    "guide",
+    "recon_internetdb",
+    "recon_oas",
+    "recon_sourcemaps",
+    "recon_subdomains",
+    "recon_wayback",
+    "recon_assets",
+    "scan_report",
+    "vuln_scan",
+    "window_detect"
+  ],
+  "note": "14 инструментов: пассивная разведка, скан (vuln_scan), отчёт по скану (scan_report), CVE, очередь векторов, проверка находок (shotgun_check — только check-only), навигация (guide: тексты start_here/tool_map/…). Ударная фаза, допуск целей и регулярные перепроверки — тариф combat."
+}

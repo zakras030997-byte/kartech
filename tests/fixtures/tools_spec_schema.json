@@ -1,0 +1,440 @@
+{
+  "_comment": "Снимок имён и схем TOOLS_SPEC до навигационного слоя (29.12.2026): имена, inputSchema и required менять нельзя — только description",
+  "tools": [
+    {
+      "inputSchema": {
+        "properties": {
+          "pages": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "name": "recon_sourcemaps"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "base": {
+            "type": "string"
+          },
+          "diff_path": {
+            "type": "string"
+          },
+          "probe": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "base"
+        ],
+        "type": "object"
+      },
+      "name": "recon_oas"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "ip": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "type": "object"
+      },
+      "name": "recon_internetdb"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "domain": {
+            "description": "синоним для одной зоны",
+            "type": "string"
+          },
+          "max_ips": {
+            "type": "integer"
+          },
+          "max_names": {
+            "type": "integer"
+          },
+          "owner_asns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ownership": {
+            "type": "boolean"
+          },
+          "resolve": {
+            "type": "boolean"
+          },
+          "zones": {
+            "description": "зоны, например [\"example.com\"]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "zones"
+        ],
+        "type": "object"
+      },
+      "name": "recon_assets"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "cve": {
+            "type": "string"
+          },
+          "days": {
+            "type": "integer"
+          },
+          "ecosystem": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "package": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "nvd",
+              "kev"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "cve_intel"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "window": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
+      "name": "window_detect"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "format": {
+            "description": "json (по умолчанию), md — Markdown для площадки, csv — стадии таблицей, html — документ для печати",
+            "enum": [
+              "json",
+              "md",
+              "csv",
+              "html"
+            ],
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "type": "object"
+      },
+      "name": "build_report"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "format": {
+            "enum": [
+              "md",
+              "csv",
+              "html",
+              "json"
+            ],
+            "type": "string"
+          },
+          "target": {
+            "description": "IP или host из ответа vuln_scan (report_file)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "name": "scan_report"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "every_hours": {
+            "description": "Интервал в часах (по умолчанию 24)",
+            "enum": [
+              1,
+              6,
+              12,
+              24,
+              168
+            ],
+            "type": "integer"
+          },
+          "target": {
+            "description": "Одиночный IP цели из списка целей",
+            "type": "string"
+          },
+          "tenant": {
+            "description": "Идентификатор подписчика (из initialize)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant",
+          "target"
+        ],
+        "type": "object"
+      },
+      "name": "schedule_add"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "tenant": {
+            "description": "Идентификатор подписчика (из initialize)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant"
+        ],
+        "type": "object"
+      },
+      "name": "schedule_list"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "tenant": {
+            "description": "Идентификатор подписчика (из initialize)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant",
+          "job_id"
+        ],
+        "type": "object"
+      },
+      "name": "schedule_remove"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "last": {
+            "description": "1–30 (по умолчанию 3)",
+            "type": "integer"
+          },
+          "tenant": {
+            "description": "Идентификатор подписчика (из initialize)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant",
+          "job_id"
+        ],
+        "type": "object"
+      },
+      "name": "schedule_results"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "domain": {
+            "description": "example.com",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "type": "object"
+      },
+      "name": "recon_subdomains"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "type": "object"
+      },
+      "name": "recon_wayback"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "name": "probe_http"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "approve": {
+            "type": "boolean"
+          },
+          "tenant": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant"
+        ],
+        "type": "object"
+      },
+      "name": "scope_create"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "approve": {
+            "type": "boolean"
+          },
+          "node_id": {
+            "type": "string"
+          },
+          "target": {
+            "description": "IP или сеть цели (например 203.0.113.7 или 203.0.113.0/24)",
+            "type": "string"
+          },
+          "tenant": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant",
+          "node_id",
+          "target"
+        ],
+        "type": "object"
+      },
+      "name": "scope_add_target"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "tenant": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant"
+        ],
+        "type": "object"
+      },
+      "name": "scope_status"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "enrich": {
+            "type": "boolean"
+          },
+          "enrich_limit": {
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "passive",
+              "aggressive"
+            ],
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
+      "name": "vuln_scan"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "cve": {
+            "type": "string"
+          },
+          "tech": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "cve_lookup"
+    },
+    {
+      "inputSchema": {
+        "properties": {
+          "report": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "report"
+        ],
+        "type": "object"
+      },
+      "name": "exploit_match"
+    }
+  ]
+}

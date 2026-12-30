@@ -1,0 +1,20 @@
+# runtime state and secrets — never commit
+keys/
+.artefacts/
+findings/
+runs/
+*.hex
+*.token
+*.key
+*.jsonl
+*.db
+kartech.env
+secrets/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+dist/
+dist-opensource/
+build/
+.venv/

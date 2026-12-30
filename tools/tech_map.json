@@ -1,0 +1,13 @@
+{
+  "nginx": "manual:cve-2026-123007-rapid7-chain (требует профиль калибровки) + nuclei-cve2026-123007",
+  "php": "M5-php2shell (маркер id/echo, агрессив)",
+  "directus": "M9-directus (unauth file write CVE-2025-55746, патчена у цели)",
+  "next.js": "M3-nextjs (миддлвер-bypass, check-only)",
+  "node": "manual:node-наследование-cookie/зависимости",
+  "express": "manual:express-body/proxy-проверки",
+  "uvicorn": "manual:BadHost-CVE-2026-48710 (nginx-фронт режет — прямое ASGI только)",
+  "mariadb": "manual:mysql-клиент-перебор (лимит 2-3 попытки/цель)",
+  "mysql": "manual:mysql-клиент-перебор",
+  "fivem": "manual:fivem-runcode/ресурсы",
+  "mta": "manual:mta-webadmin-basic (наш брут-таргет)"
+}

@@ -1,0 +1,110 @@
+# «Картечь» — MCP-шлюз для агент-агентов владельца на Home (Linux amd64).
+#
+#   cp kartech.env.example kartech.env && chmod 600 kartech.env && $EDITOR kartech.env
+#   mkdir -p secrets/keys && cp <публичный ключ> secrets/keys/license_pk.hex   # см. README
+#   docker compose build && docker compose up -d && docker compose logs -f
+#
+# Контекст сборки — КОРЕНЬ репозитория (../../): Dockerfile копирует оттуда только явные
+# файлы кода (замыкание импортов mcp_http_bridge.py + mcp_server.py + tools/*.py);
+# исключения контекста — containers/kartech/Dockerfile.dockerignore (BuildKit). Сам каталог
+# containers/kartech/ в образ не попадает.
+
+# Проект compose — «плацдарм»: домашний изолированный контур «Картечи» (ядро на Home,
+# консоль и агенты — на Mac). Разработка после выкатки — на сервере, в клоне репозитория.
+name: lab-core
+
+services:
+  kartech-core:
+    build:
+      context: ../..
+      dockerfile: containers/kartech/Dockerfile
+      # Сборка в netns хоста: в bridge-сети Docker на Home DNS не работает
+      # (политика хоста), apt не резолвит зеркала. На рантайм не влияет.
+      network: host
+      args:
+        KARTECH_BASE: python:3.12-slim   # при недоступности Docker Hub: python:3.13-slim-bookworm (локальный)
+    image: kartech-mcp:local
+    container_name: lab-core
+    hostname: lab-core
+    restart: unless-stopped
+    init: true                      # reaper зомби: мост порождает воркеры mcp_server.py и core.py
+
+    env_file:
+      - kartech.env                 # обязателен; права 0600; в git НЕ коммитить (см. .gitignore)
+
+    # Изолированный безопасный профиль: жёстко поверх env_file (environment имеет приоритет).
+    # Чтобы включить приватные инструменты или планировщик — правьте здесь осознанно, не через env.
+    environment:
+      # ПЛАЦДАРМ = пульт владельца: приватный контур включён в воркерах, но шлюз
+      # отдаёт его ТОЛЬКО owner-токену (KARTECH_OWNER_TOKEN_FILE); подписчики
+      # видят и вызывают лишь инструменты своего тарифа. Для «только тарифного»
+      # шлюза верните "0".
+      KARTECH_PRIVATE_TOOLS: "1"
+      KARTECH_SCHEDULE: "0"         # без фонового потока перепроверок (в коде дефолт "1"!)
+      KARTECH_HOME: /data           # хранилище этапа 1 (иначе macOS-путь по умолчанию)
+      KARTECH_OWNER_TOKEN_FILE: /run/secrets/kartech-owner   # 0600; нет файла — только тарифы
+      KARTECH_OWNER_MODE: combat    # режим PDP владельца (passive|bb|own|combat)
+      # ssh флота: на Mac ядро привязывает сокет к en0 (локалка мимо VPN); в контейнере такого
+      # интерфейса нет → привязка выключена, ключ и known_hosts флота — из монтирования
+      KARTECH_SSH_BIND_INTERFACE: ""
+      KARTECH_FLEET_KEY: /run/secrets/fleet-key
+      KARTECH_FLEET_KNOWN_HOSTS: /run/secrets/fleet-known-hosts
+
+    volumes:
+      - kartech-data:/data          # состояние: store этапа 1 + legacy .artefacts/findings (symlink из /app)
+      - ./secrets/keys:/app/keys:ro # ТОЛЬКО license_pk.hex (+ revoke.json по желанию). Приватный ключ — никогда.
+      - ./secrets/owner.token:/run/secrets/kartech-owner:ro   # owner-токен владельца (uid 10001, 0400)
+      # профили программ BB (~/.config/bughunter/profiles с Mac БЕЗ *_creds.json): engagement.json
+      # ссылается на них по mac-пути — в образе это симлинк на /data/profiles
+      - ./secrets/profiles:/data/profiles:ro
+      # ключ и known_hosts флота (Mac: ~/.ssh/acme-fleet/{waw_ed25519,known_hosts}), uid 10001, 0400
+      - ./secrets/fleet/key:/run/secrets/fleet-key:ro
+      - ./secrets/fleet/known_hosts:/run/secrets/fleet-known-hosts:ro
+
+    # Корень read-only: писать можно только в /data (volume) и /tmp (tmpfs).
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+    # ─────────────────────────────────────────────────────────────────────────────────────
+    # (а) network_mode: host — простой и рекомендованный вариант для Home.
+    #     Зачем: core.py (cve_lookup → live NVD) и tools/cve_db.py дергают
+    #     `curl --socks5-hostname 127.0.0.1:9050` — Tor хоста доступен только так.
+    #     ОБЯЗАТЕЛЬНО в kartech.env: KARTECH_LISTEN=127.0.0.1 (или Tailscale/LAN-адрес хоста).
+    #     С 0.0.0.0 шлюз — включая публичный REST /api/v1/* (заказы, партнёры, поддержка) —
+    #     будет открыт на ВСЕХ интерфейсах хоста. ports: при host-сети игнорируются.
+    #     агент-агенты на том же хосте → http://127.0.0.1:9090/mcp; с других машин приватной
+    #     сети (Tailscale) → http://<tailscale-ip>:9090/mcp.
+    network_mode: host
+
+    # ─────────────────────────────────────────────────────────────────────────────────────
+    # (б) bridge-сеть + tor-sidecar — ТОЛЬКО ОПИСАНИЕ: готового tor-образа в репозитории нет
+    #     (vendor/tor/tor — Mach-O arm64, для Linux непригоден), работоспособность не проверялась.
+    #     Что нужно от sidecar: сервис `tor` с SocksPort 0.0.0.0:9050 в этой compose-сети и
+    #     `networks: [kartech]`. У kartech-mcp: убрать network_mode: host, добавить
+    #       networks: [kartech]
+    #       ports: ["127.0.0.1:9090:9090"]      # или ["<tailscale-ip>:9090:9090"]
+    #     и в kartech.env оставить KARTECH_LISTEN=0.0.0.0 (внутри контейнера; иначе docker-proxy
+    #     не достучится до 127.0.0.1).
+    #     ОГРАНИЧЕНИЕ ПО КОДУ: два фолбэка live-NVD жёстко зовут 127.0.0.1:9050 (core.py:1296,
+    #     tools/cve_db.py:329) — при sidecar на другом IP они молча не сработают (cve_lookup
+    #     отвечает только из локальной cve_db.sqlite). Обходной приём без правки кода:
+    #       kartech-mcp: network_mode: "service:tor"   # общий netns с tor → 127.0.0.1:9050 работает
+    #       ports публикуются тогда на сервисе tor, у kartech-mcp ports/networks не задаются.
+    #     Развернуть оба варианта одновременно нельзя: (а) активен, (б) — инструкция выше.
+    # networks:
+    #   - kartech
+    # ports:
+    #   - "127.0.0.1:9090:9090"
+
+volumes:
+  kartech-data:
+    # Не создавайте вручную: при первом монтировании пустого named volume Docker скопирует
+    # скелет /data из образа (каталоги .artefacts/findings/c2_tenants с владельцем uid 10001).
+# networks:
+#   kartech:
+#     driver: bridge

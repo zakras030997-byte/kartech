@@ -1,0 +1,43 @@
+# Dockerfile.dockerignore — исключения КОНТЕКСТА сборки для containers/kartech/Dockerfile.
+# Файл рядом с Dockerfile; учитывается BuildKit (Docker ≥ 23, docker compose v2 — по умолчанию).
+# Контекст = корень репозитория (context ../.. в docker-compose.yml): без этого файла в
+# билддер уехали бы .git, .venv, devtools/ (профиль Chrome) и findings/ (28 МБ cve_db.sqlite).
+#
+# Это НЕ граница изоляции, а только экономия контекста: в образ попадают ИСКЛЮЧИТЕЛЬНО файлы,
+# перечисленные в COPY Dockerfile (явные списки). devtools/, findings/, .artefacts/, tests/,
+# .git, __pycache__, keys/, GUI-модули не копируются независимо от этого файла.
+.git
+.gitignore
+.venv
+.ruff_cache
+**/__pycache__
+**/*.pyc
+*.pyc
+devtools
+findings
+.artefacts
+tests
+build
+dist
+keys
+brute
+onion_probe
+redlab
+references
+stalking
+stand
+gta-bridge
+escrow
+vendor
+packaging
+docs
+scripts
+deploy
+containers/kartech/secrets
+containers/kartech/kartech.env
+*.db
+*.sqlite
+*.sqlite3
+*.tar.gz
+*.bak-*
+*.spec
